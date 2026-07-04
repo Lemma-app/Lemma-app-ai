@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GRE AI">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FBF0DC">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>GRE Math Trainer — AI Edition v2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --gold:#A86810;--gl:#FBF0DC;--gm:#D4891C;--gd:#5C3A05;--gb:#F5C46A;
+  --grey:#EEECEA;--gb2:#C5C3BA;--gt:#3E3D3A;
+  --bg:#F5F3EE;--sf:#FFFFFF;--tx:#181816;
+  --ok:#1e6b05;--okb:#E6F3D6;--okbr:#5aaa20;
+  --no:#a32020;--nob:#FCEBEB;--nobr:#e08080;
+  --r:12px;--rl:16px;--rxl:20px;
+}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100%;font-size:16px;line-height:1.5;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.wrap{max-width:680px;margin:0 auto;padding:18px 14px 60px}
+
+.hdr{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid var(--gb2)}
+.hdr-icon{width:48px;height:48px;min-width:48px;border-radius:var(--r);background:var(--gl);display:flex;align-items:center;justify-content:center;border:2px solid var(--gm);font-size:22px}
+.hdr-t{font-size:20px;font-weight:800;color:var(--tx)}
+.hdr-s{font-size:12px;color:var(--gt);margin-top:2px;font-weight:500}
+.ai-badge{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,var(--gm),var(--gold));color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;letter-spacing:0.04em;margin-left:6px;vertical-align:middle}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--gb2);border-radius:var(--rl);overflow:hidden;background:var(--sf);margin-bottom:18px}
+.tab{padding:10px 2px;font-size:10px;font-weight:800;border:none;background:transparent;color:var(--gt);cursor:pointer;border-right:2px solid var(--gb2);text-transform:none;letter-spacing:0.01em;line-height:1.2;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab:last-child{border-right:none}
+.tab.active{background:var(--gl);color:var(--gd)}
+.tab svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;fill:none}
+.panel{display:none}.panel.active{display:block}
+
+.card{background:var(--sf);border:2px solid var(--gb2);border-radius:var(--rxl);padding:22px 18px;margin-bottom:14px}
+.card-sm{background:var(--sf);border:2px solid var(--gb2);border-radius:var(--rl);padding:14px;margin-bottom:12px}
+.slabel{font-size:11px;font-weight:800;color:var(--gt);margin-bottom:9px;letter-spacing:0.08em;text-transform:uppercase}
+.tip{background:var(--gl);border-left:4px solid var(--gm);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;font-size:14px;color:var(--gd);margin-bottom:14px;line-height:1.6;font-weight:600}
+.tip strong{font-weight:800}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--grey);border-radius:var(--r);padding:12px 6px;text-align:center;border:2px solid var(--gb2)}
+.sn{font-size:24px;font-weight:800;color:var(--tx)}
+.sl{font-size:10px;color:var(--gt);margin-top:2px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em}
+
+.pbar{height:5px;background:var(--grey);border-radius:4px;margin-bottom:14px;overflow:hidden;border:1px solid var(--gb2)}
+.pfill{height:100%;background:var(--gm);border-radius:4px;transition:width 0.3s}
+
+/* TIMER */
+.timer-ring{position:relative;width:60px;height:60px;margin:0 auto 12px}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:5}
+.t-bg{stroke:var(--grey)}
+.t-fill{stroke:var(--gm);stroke-dasharray:157;stroke-dashoffset:0;transition:stroke-dashoffset 0.1s linear,stroke 0.2s}
+.t-fill.warn{stroke:#D48A1C}
+.t-fill.danger{stroke:#c0392b}
+.t-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:800;color:var(--tx)}
+
+/* QUESTION */
+.dcard{background:var(--sf);border:2px solid var(--gb2);border-radius:var(--rxl);padding:22px 16px;text-align:center;margin-bottom:14px}
+.qdisplay{font-size:28px;font-weight:800;color:var(--tx);margin-bottom:12px;letter-spacing:-0.3px;line-height:1.2}
+.qctx{font-size:13px;color:var(--gt);margin-bottom:7px;font-weight:600}
+.qtype-tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;margin-bottom:9px;text-transform:uppercase;letter-spacing:0.05em}
+.qt-mult{background:#E8F4FD;color:#1a5c8a}
+.qt-div{background:#EDF7E6;color:#1e6b05}
+.qt-pct{background:var(--gl);color:var(--gd)}
+.qt-num{background:#F0ECFD;color:#3a2a8a}
+.qt-geo{background:#FEF3E2;color:#8a4a05}
+.qt-word{background:#FDE8F0;color:#8a1a4a}
+.qt-sata{background:#E8FDF4;color:#0a5c3a}
+.qt-qcomp{background:#FDEAE8;color:#8a1a0a}
+
+.ans-row{display:flex;gap:9px;justify-content:center;align-items:center;margin-bottom:10px}
+.ans-inp{width:120px;padding:11px;font-size:24px;font-weight:700;text-align:center;border:2px solid var(--gb2);border-radius:var(--r);background:var(--sf);color:var(--tx);font-family:inherit;min-height:52px}
+.ans-inp:focus{outline:none;border-color:var(--gm);box-shadow:0 0 0 3px rgba(212,137,28,0.15)}
+.fbk{min-height:24px;font-size:15px;font-weight:700;margin-bottom:7px}
+.fbk.ok{color:var(--ok)}
+.fbk.no{color:var(--no)}
+.explain-box{background:var(--grey);border-radius:var(--r);padding:11px 13px;font-size:13px;color:var(--gt);font-weight:600;line-height:1.6;margin-bottom:9px;text-align:left;border-left:4px solid var(--gm);display:none}
+.explain-box.show{display:block}
+
+.chk-btn{padding:12px 22px;font-size:16px;font-weight:800;border:2px solid var(--gm);border-radius:var(--r);background:var(--gl);color:var(--gd);cursor:pointer;min-height:50px;touch-action:manipulation}
+.chk-btn:active{background:var(--gb);transform:scale(0.96)}
+.start-btn{padding:14px 36px;font-size:16px;font-weight:800;border:2px solid var(--gm);border-radius:var(--r);background:var(--gl);color:var(--gd);cursor:pointer;display:block;margin:0 auto;min-height:52px;touch-action:manipulation}
+.start-btn:active{background:var(--gb);transform:scale(0.96)}
+.nxt-btn{padding:10px 20px;font-size:14px;font-weight:700;border:2px solid var(--gb2);border-radius:var(--r);background:var(--sf);color:var(--gt);cursor:pointer;margin-top:8px;display:none;min-height:44px;touch-action:manipulation}
+
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.pill{padding:8px 14px;font-size:13px;font-weight:700;border:2px solid var(--gb2);border-radius:20px;background:var(--sf);color:var(--gt);cursor:pointer;min-height:40px;touch-action:manipulation}
+.pill.sel{background:var(--gl);color:var(--gd);border-color:var(--gm)}
+
+.choices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.choice{padding:11px 14px;font-size:14px;font-weight:700;border:2px solid var(--gb2);border-radius:var(--r);background:var(--sf);color:var(--tx);cursor:pointer;min-height:46px;touch-action:manipulation}
+.choice.right{background:var(--okb);color:var(--ok);border-color:var(--okbr);font-weight:800}
+.choice.wrong{background:var(--nob);color:var(--no);border-color:var(--nobr);font-weight:800}
+
+.sata-box{text-align:left;margin-top:10px}
+.sata-item{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;margin-bottom:8px;border:2px solid var(--gb2);border-radius:var(--r);background:var(--sf);cursor:pointer;touch-action:manipulation}
+.sata-item.selected{background:var(--gl);border-color:var(--gm)}
+.sata-item.right{background:var(--okb);border-color:var(--okbr)}
+.sata-item.wrong{background:var(--nob);border-color:var(--nobr)}
+.sata-item.missed{background:#fff8e1;border-color:#f0b429}
+.sata-cb{width:20px;height:20px;min-width:20px;border:2px solid var(--gb2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-top:1px}
+.sata-text{font-size:14px;font-weight:600;color:var(--tx);line-height:1.5}
+.sata-submit{margin-top:10px;padding:11px 22px;font-size:14px;font-weight:800;border:2px solid var(--gm);border-radius:var(--r);background:var(--gl);color:var(--gd);cursor:pointer;min-height:46px;touch-action:manipulation}
+
+/* WEAK SPOTS */
+.ws-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1.5px solid var(--grey)}
+.ws-row:last-child{border-bottom:none}
+.ws-q{font-size:16px;font-weight:800;color:var(--tx)}
+.ws-type{font-size:11px;font-weight:700;color:var(--gt);margin-top:2px}
+.ws-meta{font-size:12px;color:var(--gt);font-weight:600;text-align:right}
+.ws-bar-wrap{width:70px;height:7px;background:var(--grey);border-radius:4px;margin-top:4px;overflow:hidden}
+.ws-bar{height:100%;border-radius:4px}
+.ws-bar.red{background:var(--no)}
+.ws-bar.amber{background:var(--gm)}
+.ws-bar.green{background:var(--ok)}
+
+.ai-insight{background:linear-gradient(135deg,#FBF0DC,#FEF8ED);border:2px solid var(--gm);border-radius:var(--rl);padding:16px;margin-bottom:14px}
+.ai-insight-title{font-size:12px;font-weight:800;color:var(--gd);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px}
+.ai-insight-body{font-size:14px;font-weight:600;color:var(--tx);line-height:1.6}
+
+.badge-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.badge{padding:5px 11px;font-size:12px;font-weight:700;border-radius:20px;border:2px solid var(--gb2);background:var(--grey);color:var(--gt)}
+.badge.earned{background:var(--gl);color:var(--gd);border-color:var(--gm)}
+
+.type-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1.5px solid var(--grey)}
+.type-row:last-child{border-bottom:none}
+.type-name{font-size:14px;font-weight:700;color:var(--tx)}
+.type-pct{font-size:13px;font-weight:800;color:var(--gd)}
+
+.loading-dots{display:inline-flex;gap:4px;align-items:center}
+.loading-dots span{width:8px;height:8px;border-radius:50%;background:var(--gm);animation:dot 1.2s infinite}
+.loading-dots span:nth-child(2){animation-delay:0.2s}
+.loading-dots span:nth-child(3){animation-delay:0.4s}
+@keyframes dot{0%,80%,100%{opacity:0.2;transform:scale(0.8)}40%{opacity:1;transform:scale(1)}}
+
+.divider{height:2px;background:var(--gb2);margin:18px 0;border-radius:1px}
+.empty-state{text-align:center;padding:32px 16px;color:var(--gt);font-size:14px;font-weight:600}
+
+.count-picker{margin-bottom:14px}
+.count-quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.count-btn{padding:9px 15px;font-size:14px;font-weight:800;border:2px solid var(--gb2);border-radius:20px;background:var(--sf);color:var(--gt);cursor:pointer;min-height:40px;touch-action:manipulation}
+.count-btn.sel{background:var(--gl);color:var(--gd);border-color:var(--gm)}
+.count-custom{display:flex;align-items:center;gap:8px}
+.count-custom input{width:70px;padding:9px;font-size:15px;font-weight:700;text-align:center;border:2px solid var(--gb2);border-radius:var(--r);background:var(--sf);color:var(--tx);font-family:inherit}
+.count-custom label{font-size:12px;color:var(--gt);font-weight:600}
+.summary-card{background:var(--sf);border:2px solid var(--gm);border-radius:var(--rxl);padding:24px 18px;text-align:center;margin-bottom:14px}
+.summary-title{font-size:13px;font-weight:800;color:var(--gd);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px}
+.summary-big{font-size:34px;font-weight:800;color:var(--tx);margin-bottom:4px}
+.summary-sub{font-size:13px;color:var(--gt);font-weight:600;margin-bottom:16px}
+.fact-banner{background:var(--gl);border-left:4px solid var(--gm);border-radius:0 var(--r) var(--r) 0;padding:11px 14px;font-size:13px;color:var(--gd);margin-bottom:14px;line-height:1.55;font-weight:600;display:flex;gap:9px;align-items:flex-start}
+.fact-banner svg{width:16px;height:16px;stroke:var(--gm);stroke-width:2.2;fill:none;flex-shrink:0;margin-top:1px}
+.install-bar{display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--gd);color:var(--gl);border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13px;font-weight:700}
+.install-bar button{padding:7px 14px;font-size:12px;font-weight:800;border:none;border-radius:20px;background:var(--gm);color:#fff;cursor:pointer}
+
+@media(max-width:480px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .qdisplay{font-size:24px}
+  .sn{font-size:20px}
+  .wrap{padding:12px 10px 60px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="hdr-icon">🧠</div>
+  <div>
+    <div class="hdr-t">GRE Math Trainer <span class="ai-badge">AI v2</span></div>
+    <div class="hdr-s">Adaptive · Spaced Repetition · All Topics · Personal Coach</div>
+  </div>
+</div>
+
+<div class="install-bar" id="installBar">
+  <span>Install this app for offline access</span>
+  <button onclick="doInstall()">Install</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('train')">
+    <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Train
+  </button>
+  <button class="tab" onclick="showTab('weak')">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Weak spots
+  </button>
+  <button class="tab" onclick="showTab('progress')">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Progress
+  </button>
+  <button class="tab" onclick="showTab('coach')">
+    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Coach
+  </button>
+</div>
+
+<!-- ===== TRAIN ===== -->
+<div id="tab-train" class="panel active">
+  <div class="fact-banner" id="factTrain"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12" y2="8"/></svg><span></span></div>
+  <div class="slabel">Topic</div>
+  <div class="pills" id="topicPills">
+    <button class="pill sel" onclick="setTopic('adaptive')">🧠 Adaptive</button>
+    <button class="pill" onclick="setTopic('arith')">Arithmetic</button>
+    <button class="pill" onclick="setTopic('numprops')">Num Props</button>
+    <button class="pill" onclick="setTopic('pct')">%·Fractions</button>
+    <button class="pill" onclick="setTopic('geometry')">Geometry</button>
+    <button class="pill" onclick="setTopic('word')">Word</button>
+    <button class="pill" onclick="setTopic('gre')">GRE Format</button>
+  </div>
+  <div class="count-picker" id="trainCountPicker">
+    <div class="slabel">Session length</div>
+    <div class="count-quick" id="trainCountQuick">
+      <button class="count-btn" data-n="5" onclick="setCount('train',5)">5</button>
+      <button class="count-btn sel" data-n="10" onclick="setCount('train',10)">10</button>
+      <button class="count-btn" data-n="15" onclick="setCount('train',15)">15</button>
+      <button class="count-btn" data-n="20" onclick="setCount('train',20)">20</button>
+      <button class="count-btn" data-n="30" onclick="setCount('train',30)">30</button>
+      <button class="count-btn" data-n="50" onclick="setCount('train',50)">50</button>
+    </div>
+    <div class="count-custom"><label>Custom (5–50):</label><input type="number" id="trainCountCustom" min="5" max="50" placeholder="e.g. 25" onchange="setCustomCount('train',this.value)"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="sn" id="tSc">0</div><div class="sl">Score</div></div>
+    <div class="stat"><div class="sn" id="tSt">0</div><div class="sl">Streak</div></div>
+    <div class="stat"><div class="sn" id="tTo">0</div><div class="sl">Done</div></div>
+    <div class="stat"><div class="sn" id="tPct">—</div><div class="sl">Acc%</div></div>
+  </div>
+  <div class="pbar"><div class="pfill" id="tPbar" style="width:0%"></div></div>
+  <div class="dcard" id="trainCard">
+    <div class="timer-ring" id="timerRing" style="display:none">
+      <svg width="60" height="60" viewBox="0 0 60 60">
+        <circle class="t-bg" cx="30" cy="30" r="25"/>
+        <circle class="t-fill" id="tArc" cx="30" cy="30" r="25"/>
+      </svg>
+      <div class="t-num" id="tNum">12</div>
+    </div>
+    <div id="tTag"></div>
+    <div class="qctx" id="tCtx"></div>
+    <div class="qdisplay" id="tQ">Press Start</div>
+    <div class="fbk" id="tFb"></div>
+    <div class="explain-box" id="tExp"></div>
+    <div id="tAnswerArea"></div>
+    <button class="nxt-btn" id="tNext" onclick="nextQ()">Next →</button>
+  </div>
+  <div class="summary-card" id="sessionSummary" style="display:none">
+    <div class="summary-title">Session complete</div>
+    <div class="summary-big" id="sumScore">0/0</div>
+    <div class="summary-sub" id="sumDetail">0% accuracy · best streak 0</div>
+    <button class="start-btn" onclick="restartSession()">New Session</button>
+  </div>
+  <button class="start-btn" id="startBtn" onclick="startSession()">Start Training</button>
+</div>
+
+<!-- ===== WEAK ===== -->
+<div id="tab-weak" class="panel">
+  <div class="fact-banner" id="factWeak"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12" y2="8"/></svg><span></span></div>
+  <div class="ai-insight" id="weakInsight" style="display:none">
+    <div class="ai-insight-title">🎯 Pattern Analysis</div>
+    <div class="ai-insight-body" id="weakInsightBody"></div>
+  </div>
+  <div class="slabel">Your Weak Spots <span id="wsCount" style="font-weight:500;text-transform:none;letter-spacing:0"></span></div>
+  <div class="card-sm" id="weakList"><div class="empty-state">Answer questions to see your weak spots.</div></div>
+  <div class="divider"></div>
+  <div class="count-picker" id="weakCountPicker">
+    <div class="slabel">Drill length</div>
+    <div class="count-quick" id="weakCountQuick">
+      <button class="count-btn" data-n="5" onclick="setCount('weak',5)">5</button>
+      <button class="count-btn sel" data-n="10" onclick="setCount('weak',10)">10</button>
+      <button class="count-btn" data-n="15" onclick="setCount('weak',15)">15</button>
+      <button class="count-btn" data-n="20" onclick="setCount('weak',20)">20</button>
+      <button class="count-btn" data-n="30" onclick="setCount('weak',30)">30</button>
+      <button class="count-btn" data-n="50" onclick="setCount('weak',50)">50</button>
+    </div>
+    <div class="count-custom"><label>Custom (5–50):</label><input type="number" id="weakCountCustom" min="5" max="50" placeholder="e.g. 25" onchange="setCustomCount('weak',this.value)"></div>
+  </div>
+  <button class="start-btn" onclick="drillWeak()"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;stroke-width:2.4;fill:none;vertical-align:-3px;margin-right:6px"><path d="M3 12 L7 16 L11 4 L21 4"/></svg>Drill My Weak Spots</button>
+</div>
+
+<!-- ===== PROGRESS ===== -->
+<div id="tab-progress" class="panel">
+  <div class="fact-banner" id="factProgress"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12" y2="8"/></svg><span></span></div>
+  <div class="stats">
+    <div class="stat"><div class="sn" id="pTQ">0</div><div class="sl">Total</div></div>
+    <div class="stat"><div class="sn" id="pOK">0</div><div class="sl">Correct</div></div>
+    <div class="stat"><div class="sn" id="pBS">0</div><div class="sl">Best🔥</div></div>
+    <div class="stat"><div class="sn" id="pOP">—</div><div class="sl">Overall</div></div>
+  </div>
+  <div class="slabel">Badges</div>
+  <div class="badge-row">
+    <div class="badge" id="b10">10 ✓</div>
+    <div class="badge" id="b50">50 ✓</div>
+    <div class="badge" id="b100">100 ✓</div>
+    <div class="badge" id="b250">250 ✓</div>
+    <div class="badge" id="bS5">🔥×5</div>
+    <div class="badge" id="bS10">🔥×10</div>
+    <div class="badge" id="bS20">🔥×20</div>
+    <div class="badge" id="bSpeed">⚡Speed</div>
+    <div class="badge" id="bGeo">📐Geo</div>
+    <div class="badge" id="bNum">🔢NumPro</div>
+  </div>
+  <div class="divider"></div>
+  <div class="slabel">Accuracy by topic</div>
+  <div class="card-sm" id="typeBreak"></div>
+  <div class="divider"></div>
+  <div class="slabel">Recent sessions</div>
+  <div class="card-sm" id="sessLog"><div class="empty-state">No sessions yet.</div></div>
+  <div style="margin-top:14px;text-align:center">
+    <button class="nxt-btn" style="display:inline-block;color:var(--no);border-color:var(--nobr)" onclick="if(confirm('Reset all progress?')){resetAll();updateProgress();}">Reset all data</button>
+  </div>
+</div>
+
+<!-- ===== COACH ===== -->
+<div id="tab-coach" class="panel">
+  <div class="fact-banner" id="factCoach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12" y2="8"/></svg><span></span></div>
+  <div class="ai-insight">
+    <div class="ai-insight-title">🧭 Personal Coach</div>
+    <div class="ai-insight-body" id="coachMsg">Train first, then come back here for personalised advice based on your actual performance data.</div>
+  </div>
+  <button class="start-btn" onclick="getCoaching()" id="coachBtn" style="margin-bottom:16px">Get Coaching</button>
+  <div class="divider"></div>
+  <div class="slabel">How the adaptive engine works</div>
+  <div class="card-sm" style="font-size:14px;font-weight:600;color:var(--tx);line-height:1.8">
+    <b style="color:var(--gd)">Spaced repetition:</b> Questions you miss come back sooner.<br>
+    <b style="color:var(--gd)">Weighted difficulty:</b> Miss rate tracked per question. High-miss = 5× more likely to appear.<br>
+    <b style="color:var(--gd)">Topic breadth:</b> All 20 topics weighted. Weak topics dominate your queue.<br>
+    <b style="color:var(--gd)">12-second timer:</b> GRE arithmetic should take 5–8 seconds. The timer builds that reflex.<br>
+    <b style="color:var(--gd)">Explanations:</b> Every wrong answer shows the method, not just the answer.<br>
+    <b style="color:var(--gd)">SATA format:</b> Select All That Apply — must get all correct choices and no wrong ones.
+  </div>
+</div>
+
+</div>
+<script>
+// ============================================================
+// STATE
+// ============================================================
+var ST={history:[],qStats:{},sessions:[],bestStreak:0,totalOk:0,totalQ:0,speedCount:0,factRotation:null};
+function loadST(){try{var s=localStorage.getItem('gre_ai_v3');if(s)ST=JSON.parse(s);}catch(e){}
+  ['history','qStats','sessions'].forEach(function(k){if(!ST[k])ST[k]=k==='qStats'?{}:[];});
+  if(!ST.factRotation)ST.factRotation=null;
+}
+function saveST(){try{localStorage.setItem('gre_ai_v3',JSON.stringify(ST));}catch(e){}}
+function resetAll(){ST={history:[],qStats:{},sessions:[],bestStreak:0,totalOk:0,totalQ:0,speedCount:0,factRotation:ST.factRotation};saveST();}
+loadST();
+
+// ============================================================
+// FUN FACTS — math trivia + mathematician bios, rotate every 12h
+// ============================================================
+var FACTS=[
+{t:'bio',x:'Niels Abel proved, at 21, that no general algebraic formula can solve fifth-degree equations.'},
+{t:'bio',x:'Jacob Bernoulli discovered the constant e while studying compound interest.'},
+{t:'bio',x:'Georg Cantor showed that infinite sets can have different sizes — some infinities are bigger than others.'},
+{t:'bio',x:'René Descartes fused algebra and geometry, giving us the (x, y) coordinate plane.'},
+{t:'bio',x:'Leonhard Euler was so prolific he kept publishing new papers for decades after going blind.'},
+{t:'bio',x:'Pierre de Fermat scribbled his "Last Theorem" in a book margin — it took 358 years to prove.'},
+{t:'bio',x:'Carl Friedrich Gauss allegedly summed 1 to 100 instantly as a child using pairing tricks.'},
+{t:'bio',x:'David Hilbert posed 23 unsolved problems in 1900 that shaped a century of mathematics.'},
+{t:'bio',x:'Ibn al-Haytham pioneered the scientific method and made major advances in optics and geometry.'},
+{t:'bio',x:'Carl Jacobi helped found the theory of elliptic functions and championed rigorous mathematical proof.'},
+{t:'bio',x:'Johannes Kepler used ellipses, not circles, to correctly describe planetary orbits.'},
+{t:'bio',x:'Joseph-Louis Lagrange reformulated mechanics using pure mathematics, without a single diagram.'},
+{t:'bio',x:'Gottfried Leibniz invented calculus independently of Newton — and gave us the notation we still use.'},
+{t:'bio',x:'Andrey Markov developed chains of probability that now power everything from weather models to text prediction.'},
+{t:'bio',x:'Isaac Newton invented calculus to help explain the motion of planets and falling objects.'},
+{t:'bio',x:'Emmy Noether proved a theorem linking every symmetry in physics to a conservation law.'},
+{t:'bio',x:'Blaise Pascal built one of the first mechanical calculators at age 19.'},
+{t:'bio',x:'Pythagoras and his followers believed whole numbers governed music, geometry, and the cosmos.'},
+{t:'bio',x:'Srinivasa Ramanujan produced thousands of original results with almost no formal training.'},
+{t:'bio',x:'Bernhard Riemann\'s geometry of curved space later became the mathematical basis of general relativity.'},
+{t:'bio',x:'Sophie Germain worked under a male pseudonym to have her number theory taken seriously.'},
+{t:'bio',x:'Alan Turing\'s abstract "machine" became the theoretical blueprint for every modern computer.'},
+{t:'bio',x:'Stanisław Ulam co-invented the Monte Carlo method while recovering from an illness.'},
+{t:'bio',x:'John von Neumann helped design the architecture that still underlies most computers today.'},
+{t:'bio',x:'Karl Weierstrass gave calculus its modern rigorous footing with precise definitions of limits.'},
+{t:'bio',x:'Euclid organized geometry into a system of axioms and proofs that stood for over 2,000 years.'},
+{t:'bio',x:'Archimedes estimated pi by trapping a circle between two many-sided polygons.'},
+{t:'bio',x:'Al-Khwarizmi\'s book on equations gave algebra both its method and its name.'},
+{t:'bio',x:'George Boole created an algebra of true and false that later became the logic of computer circuits.'},
+{t:'bio',x:'Augustin-Louis Cauchy formalized the modern definitions of limit, continuity, and convergence.'},
+{t:'bio',x:'Peter Dirichlet gave the first rigorous modern definition of a mathematical function.'},
+{t:'bio',x:'Paul Erdős had no fixed home and traveled constantly, co-authoring papers with over 500 mathematicians.'},
+{t:'bio',x:'Joseph Fourier showed that almost any repeating wave can be built from simple sine waves.'},
+{t:'bio',x:'Évariste Galois wrote down the foundations of group theory the night before a fatal duel, aged 20.'},
+{t:'bio',x:'G. H. Hardy championed pure mathematics for its beauty and mentored Ramanujan at Cambridge.'},
+{t:'bio',x:'Hypatia of Alexandria taught mathematics and astronomy and was one of the first women recorded in the field.'},
+{t:'bio',x:'Pierre-Simon Laplace developed key tools in probability and mathematical physics.'},
+{t:'bio',x:'John Napier invented logarithms to simplify the huge multiplications faced by astronomers.'},
+{t:'bio',x:'Henri Poincaré laid groundwork for chaos theory while studying the three-body problem.'},
+{t:'bio',x:'Bertrand Russell tried to place all of mathematics on a foundation of pure logic.'},
+{t:'bio',x:'Niccolò Tartaglia won a public contest by secretly solving cubic equations no one else could.'},
+{t:'bio',x:'John Venn popularized the overlapping-circle diagrams used to visualize set relationships.'},
+{t:'bio',x:'Zeno of Elea posed paradoxes about motion that puzzled mathematicians for over two thousand years.'},
+{t:'bio',x:'Leonardo Fibonacci introduced Hindu-Arabic numerals to Europe through a famous rabbit problem.'},
+{t:'bio',x:'Ada Lovelace wrote what is considered the first algorithm intended for a mechanical computer.'},
+{t:'bio',x:'Katherine Johnson\'s hand calculations of orbital mechanics helped send astronauts safely to space.'},
+{t:'bio',x:'Maryam Mirzakhani was the first woman to win the Fields Medal, mathematics\' highest honor.'},
+{t:'trivia',x:'Zero was not always considered a number — many ancient systems had no symbol for "nothing."'},
+{t:'trivia',x:'A number is divisible by 3 if the sum of its digits is divisible by 3 — no long division needed.'},
+{t:'trivia',x:'Any number multiplied by 9, then with its digits summed repeatedly, always reduces to 9.'},
+{t:'trivia',x:'Pi has been calculated to trillions of digits, yet only about 40 are needed to measure the observable universe to atomic precision.'},
+{t:'trivia',x:'The word "algorithm" comes from the name of the mathematician Al-Khwarizmi.'},
+{t:'trivia',x:'A palindrome number reads the same forwards and backwards, like 12321.'},
+{t:'trivia',x:'Multiplying any two-digit number by 11 can be done by splitting and adding its digits.'},
+{t:'trivia',x:'The Fibonacci sequence appears in sunflower seed spirals, pinecones, and nautilus shells.'},
+{t:'trivia',x:'There are infinitely many prime numbers, a fact Euclid proved over two thousand years ago.'},
+{t:'trivia',x:'A perfect number equals the sum of its own proper divisors — 6 = 1 + 2 + 3.'},
+{t:'trivia',x:'The golden ratio, about 1.618, appears in art, architecture, and the growth patterns of plants.'},
+{t:'trivia',x:'Every square number is the sum of consecutive odd numbers: 1, 1+3, 1+3+5, and so on.'},
+{t:'trivia',x:'The number 0.999... repeating is mathematically exactly equal to 1.'},
+{t:'trivia',x:'A googol is 1 followed by 100 zeros — far larger than the number of atoms in the observable universe.'},
+{t:'trivia',x:'Multiplying by 5 is the same as multiplying by 10 and halving the result.'},
+{t:'trivia',x:'The digits of any multiple of 9 always sum to a multiple of 9.'},
+{t:'trivia',x:'A number ending in 0 or 5 is always divisible by 5.'},
+{t:'trivia',x:'Pascal\'s Triangle hides the Fibonacci sequence along its diagonals.'},
+{t:'trivia',x:'The Pythagorean triple (3, 4, 5) is the smallest set of whole numbers satisfying a² + b² = c².'},
+{t:'trivia',x:'Squaring a number ending in 5 is easy: multiply the leading digits by one more than themselves, then append 25.'},
+{t:'trivia',x:'There is no largest prime number — new, larger primes are still being discovered today.'},
+{t:'trivia',x:'A number is divisible by 4 if its last two digits form a number divisible by 4.'},
+{t:'trivia',x:'The sum of the interior angles of any triangle is always exactly 180 degrees.'},
+{t:'trivia',x:'The chessboard wheat problem, doubling grains on each square, produces more wheat than exists on Earth.'},
+{t:'trivia',x:'A prime number greater than 3 is always either one more or one less than a multiple of 6.'},
+{t:'trivia',x:'The number e, about 2.718, arises naturally from continuous growth and compound interest.'},
+{t:'trivia',x:'Dividing by a fraction is the same as multiplying by its reciprocal.'},
+{t:'trivia',x:'A hexagon can be built from exactly six equilateral triangles.'},
+{t:'trivia',x:'The word "trivial" in mathematics often refers to the simplest possible case of a problem, not something unimportant.'},
+{t:'trivia',x:'Every even number greater than 2 is conjectured to be the sum of two primes — this is the unproven Goldbach Conjecture.'},
+{t:'trivia',x:'A number\'s digital root is found by repeatedly summing its digits until one digit remains.'},
+{t:'trivia',x:'The Pythagorean triple (5, 12, 13) is the second-smallest set of whole numbers satisfying a² + b² = c².'},
+{t:'trivia',x:'Percent means "per hundred," from the Latin phrase per centum.'},
+{t:'trivia',x:'To find 15% of a number quickly, take 10% and add half of that amount.'},
+{t:'trivia',x:'A number is divisible by 11 if the alternating sum of its digits is divisible by 11.'},
+{t:'trivia',x:'The Mandelbrot set is a fractal so detailed that zooming in reveals endless new patterns.'},
+{t:'trivia',x:'Multiplying by 25 is the same as multiplying by 100 and dividing by 4.'},
+{t:'trivia',x:'Every whole number greater than 1 can be broken into a unique set of prime factors.'},
+{t:'trivia',x:'The area of a circle formula, πr², was known in approximate form to ancient Egyptian and Babylonian mathematicians.'},
+{t:'trivia',x:'A cube has 6 faces, 12 edges, and 8 vertices — and 6 − 12 + 8 = 2, an example of Euler\'s formula for polyhedra.'},
+{t:'trivia',x:'Adding consecutive odd numbers starting from 1 always produces a perfect square.'},
+{t:'trivia',x:'The decimal expansion of 1/7 repeats in a six-digit cycle: 0.142857142857...'},
+{t:'trivia',x:'A number is a perfect square if it has an odd number of total divisors.'},
+{t:'trivia',x:'Multiplying by 9 can be done by multiplying by 10 and subtracting the original number.'},
+{t:'trivia',x:'The Rubik\'s Cube has over 43 quintillion possible configurations, but any scramble can be solved in 20 moves or fewer.'},
+{t:'trivia',x:'Similar triangles have proportional sides but the ratio of their areas equals the square of that proportion.'},
+{t:'trivia',x:'The number 1 is neither prime nor composite — it stands in a category of its own.'},
+{t:'trivia',x:'Legendre\'s formula counts how many times a prime divides a factorial without ever multiplying the factorial out.'}
+];
+function getCurrentFact(){
+  var now=Date.now(),TWELVE_H=12*60*60*1000;
+  var fr=ST.factRotation;
+  if(!fr||typeof fr.idx!=='number'||(now-fr.ts)>=TWELVE_H){
+    var idx=Math.floor(Math.random()*FACTS.length);
+    if(fr&&FACTS.length>1){while(idx===fr.idx){idx=Math.floor(Math.random()*FACTS.length);}}
+    fr={idx:idx,ts:now};
+    ST.factRotation=fr;saveST();
+  }
+  return FACTS[fr.idx];
+}
+function renderFacts(){
+  var f=getCurrentFact();
+  var label=(f.t==='bio'?'Mathematician: ':'Did you know? ');
+  ['factTrain','factWeak','factProgress','factCoach'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.querySelector('span').textContent=label+f.x;
+  });
+}
+
+// ============================================================
+// QUESTION BANK — all topics
+// ============================================================
+var BANK=[];
+
+function addQ(arr){BANK=BANK.concat(arr);}
+
+// ---- ARITHMETIC ----
+(function(){
+  var qs=[];
+  for(var n=2;n<=20;n++){for(var m=2;m<=20;m++){
+    var exp='';
+    if(n>=13){var base=Math.floor(n/10)*10;exp=n+'×'+m+' = '+base+'×'+m+'+'+(n%10)+'×'+m+' = '+(base*m)+'+'+(n%10*m)+' = '+n*m;}
+    else if(n===9)exp='9×'+m+' = 10×'+m+'−'+m+' = '+(10*m-m);
+    else if(n===11)exp='11×'+m+' = 10×'+m+'+'+m+' = '+(10*m+m);
+    else exp=n+'×'+m+' = '+n*m;
+    qs.push({topic:'arith',sub:'mult',key:'mult_'+n+'x'+m,q:n+' × '+m+' = ?',ans:n*m,fmt:'numeric_entry',ctx:'',exp:exp,qstr:n+'×'+m});
+    if(n*m<=400)qs.push({topic:'arith',sub:'div',key:'div_'+(n*m)+'÷'+n,q:(n*m)+' ÷ '+n+' = ?',ans:m,fmt:'numeric_entry',ctx:'',exp:'Because '+n+'×'+m+'='+(n*m)+'. Division reverses multiplication.',qstr:(n*m)+'÷'+n});
+  }}
+  addQ(qs);
+})();
+
+// ---- PERFECT SQUARES & CUBES ----
+(function(){
+  var qs=[];
+  for(var n=1;n<=50;n++){
+    qs.push({topic:'numprops',sub:'squares',key:'sq_'+n,q:n+'² = ?',ans:n*n,fmt:'numeric_entry',ctx:'Perfect square:',exp:n+'² = '+n*n,qstr:n+'²'});
+  }
+  [1,2,3,4,5,6,7,8,9,10,11,12,15,20,25,30].forEach(function(n){
+    qs.push({topic:'numprops',sub:'cubes',key:'cube_'+n,q:n+'³ = ?',ans:n*n*n,fmt:'numeric_entry',ctx:'Perfect cube:',exp:n+'³ = '+n*n*n,qstr:n+'³'});
+  });
+  addQ(qs);
+})();
+
+// ---- SQUARE ROOTS ----
+(function(){
+  var roots=[[2,1.41,'1.414'],[3,1.73,'1.732'],[5,2.24,'2.236'],[6,2.45,'2.449'],[7,2.65,'2.646'],[8,2.83,'2.828'],[10,3.16,'3.162']];
+  var qs=roots.map(function(r){
+    return {topic:'numprops',sub:'roots',key:'sqrt_'+r[0],q:'√'+r[0]+' ≈ ? (2 decimal places)',ans:r[1],fmt:'numeric_entry',ctx:'Square root:',exp:'√'+r[0]+' ≈ '+r[2]+'. Remember: between √'+Math.floor(r[1])+'²='+Math.floor(r[1])*Math.floor(r[1])+' and √'+Math.ceil(r[1])+'²='+Math.ceil(r[1])*Math.ceil(r[1]),qstr:'√'+r[0]};
+  });
+  addQ(qs);
+})();
+
+// ---- UNIT DIGITS ----
+(function(){
+  var cycles={2:[2,4,8,6],3:[3,9,7,1],4:[4,6,4,6],7:[7,9,3,1],8:[8,4,2,6],9:[9,1,9,1]};
+  var qs=[];
+  [[2,13],[2,17],[2,21],[2,25],[3,11],[3,15],[3,19],[3,23],[7,13],[7,17],[7,21],[7,25],[8,11],[8,15],[8,23],[9,7],[9,11],[9,16],[9,20]].forEach(function(p){
+    var base=p[0],exp=p[1];
+    var cyc=cycles[base];
+    var rem=exp%4;var pos=rem===0?3:rem-1;
+    var ans=cyc[pos];
+    qs.push({topic:'numprops',sub:'unitdigit',key:'ud_'+base+'^'+exp,q:'Units digit of '+base+'^'+exp+' = ?',ans:ans,fmt:'numeric_entry',ctx:'Unit digit:',exp:base+' cycles: '+cyc.join(',')+'  (period 4). '+exp+'÷4 = '+Math.floor(exp/4)+' R'+(rem)+'. Position '+(pos+1)+' → '+ans,qstr:base+'^'+exp+' units'});
+  });
+  addQ(qs);
+})();
+
+// ---- DIVISIBILITY MCQ ----
+(function(){
+  var qs=[
+    {topic:'numprops',sub:'divisib',key:'div_1716_4',q:'Is 1,716 divisible by 4?',fmt:'mc',ch:['Yes','No'],ans:0,exp:'Last 2 digits: 16. 16÷4=4. Yes.'},
+    {topic:'numprops',sub:'divisib',key:'div_729_9',q:'Is 729 divisible by 9?',fmt:'mc',ch:['Yes','No'],ans:0,exp:'7+2+9=18. 18÷9=2. Yes.'},
+    {topic:'numprops',sub:'divisib',key:'div_123_3',q:'Is 123 divisible by 3?',fmt:'mc',ch:['Yes','No'],ans:0,exp:'1+2+3=6. 6÷3=2. Yes.'},
+    {topic:'numprops',sub:'divisib',key:'div_2728_11',q:'Is 2,728 divisible by 11?',fmt:'mc',ch:['Yes','No'],ans:0,exp:'Alternating sum: (2+2)−(7+8) = 4−15 = −11. Divisible by 11. Yes.'},
+    {topic:'numprops',sub:'divisib',key:'div_203_7',q:'Is 203 divisible by 7?',fmt:'mc',ch:['Yes','No'],ans:0,exp:'Double last digit: 3×2=6. Subtract: 20−6=14. 14÷7=2. Yes.'},
+    {topic:'numprops',sub:'divisib',key:'div_114_6',q:'Is 114 divisible by 6?',fmt:'mc',ch:['Yes','No'],ans:0,exp:'Even (÷2 ✓) and 1+1+4=6 (÷3 ✓). Yes.'},
+    {topic:'numprops',sub:'divisib',key:'div_135_5',q:'Is 135 divisible by 5?',fmt:'mc',ch:['Yes','No'],ans:0,exp:'Ends in 5. Yes.'},
+    {topic:'numprops',sub:'divisib',key:'div_1120_8',q:'Is 1,120 divisible by 8?',fmt:'mc',ch:['Yes','No'],ans:0,exp:'Last 3 digits: 120. 120÷8=15. Yes.'},
+  ];
+  addQ(qs);
+})();
+
+// ---- PERCENTAGES & FRACTIONS ----
+(function(){
+  var qs=[];
+  [[10,20,2],[10,50,5],[10,80,8],[10,120,12],[10,150,15],[10,200,20],[10,300,30],
+   [20,40,8],[20,60,12],[20,80,16],[20,150,30],[20,200,40],
+   [25,40,10],[25,60,15],[25,80,20],[25,120,30],[25,200,50],
+   [50,60,30],[50,80,40],[50,120,60],[50,200,100],
+   [75,80,60],[75,120,90],[75,200,150],
+   [40,50,20],[40,75,30],[40,120,48],
+   [30,60,18],[30,200,60],[15,60,9],[15,200,30],
+   [5,80,4],[5,120,6],[5,200,10]
+  ].forEach(function(r){
+    var key='pct_'+r[0]+'of'+r[1];
+    qs.push({topic:'pct',sub:'ofnum',key:key,q:r[0]+'% of '+r[1]+' = ?',ans:r[2],fmt:'numeric_entry',ctx:'Percentage:',exp:r[0]+'% of '+r[1]+' = '+r[1]+'×'+r[0]+'/100 = '+r[2],qstr:r[0]+'%of'+r[1]});
+  });
+  [[1,4,25],[1,2,50],[3,4,75],[1,5,20],[2,5,40],[3,5,60],[4,5,80],[1,8,12.5],[3,8,37.5],[1,3,33.3],[2,3,66.7],[1,10,10],[1,6,16.7]].forEach(function(r){
+    ['40','60','80','120','200'].forEach(function(b){
+      var v=Math.round(r[0]/r[1]*+b*10)/10;
+      qs.push({topic:'pct',sub:'fracofnum',key:'frac_'+r[0]+'/'+r[1]+'of'+b,q:r[0]+'/'+r[1]+' of '+b+' = ?',ans:v,fmt:'numeric_entry',ctx:'Fraction:',exp:r[0]+'/'+r[1]+' of '+b+' = '+b+'÷'+r[1]+(r[0]>1?'×'+r[0]:'')+' = '+v,qstr:r[0]+'/'+r[1]+'of'+b});
+    });
+  });
+  [[80,100,25],[50,75,50],[100,120,20],[90,108,20],[200,150,-25],[60,48,-20],[150,180,20],[400,500,25],[60,75,25]].forEach(function(r){
+    qs.push({topic:'pct',sub:'pctchange',key:'chg_'+r[0]+'to'+r[1],q:r[0]+' → '+r[1]+'\n% change = ?',ans:r[2],fmt:'numeric_entry',ctx:'% change (negative for decrease):',exp:'('+r[1]+'−'+r[0]+')/'+r[0]+'×100 = '+(r[1]-r[0])+'/'+r[0]+'×100 = '+r[2]+'%',qstr:'chg '+r[0]+'→'+r[1]});
+  });
+  addQ(qs);
+})();
+
+// ---- TRAILING ZEROES / FACTORIALS ----
+(function(){
+  var qs=[
+    {topic:'numprops',sub:'zeroes',key:'tz_25fact',q:'Trailing zeroes in 25! = ?',ans:6,fmt:'numeric_entry',ctx:'Trailing zeroes:',exp:'⌊25/5⌋+⌊25/25⌋ = 5+1 = 6',qstr:'zeros in 25!'},
+    {topic:'numprops',sub:'zeroes',key:'tz_100fact',q:'Trailing zeroes in 100! = ?',ans:24,fmt:'numeric_entry',ctx:'Trailing zeroes:',exp:'⌊100/5⌋+⌊100/25⌋+⌊100/125⌋ = 20+4+0 = 24',qstr:'zeros in 100!'},
+    {topic:'numprops',sub:'zeroes',key:'tz_30fact',q:'Trailing zeroes in 30! = ?',ans:7,fmt:'numeric_entry',ctx:'Trailing zeroes:',exp:'⌊30/5⌋+⌊30/25⌋ = 6+1 = 7',qstr:'zeros in 30!'},
+    {topic:'numprops',sub:'zeroes',key:'tz_50fact',q:'Trailing zeroes in 50! = ?',ans:12,fmt:'numeric_entry',ctx:'Trailing zeroes:',exp:'⌊50/5⌋+⌊50/25⌋ = 10+2 = 12',qstr:'zeros in 50!'},
+    {topic:'numprops',sub:'factorial',key:'fact_2in512',q:'How many 2s in prime factorisation of 512! ?',ans:511,fmt:'numeric_entry',ctx:'Legendre\'s formula (prime p in n!):',exp:'⌊512/2⌋+⌊512/4⌋+...+⌊512/512⌋ = 256+128+64+32+16+8+4+2+1 = 511',qstr:'2s in 512!'},
+    {topic:'numprops',sub:'factorial',key:'fact_3in30',q:'How many 3s in prime factorisation of 30! ?',ans:14,fmt:'numeric_entry',ctx:'Legendre\'s formula:',exp:'⌊30/3⌋+⌊30/9⌋+⌊30/27⌋ = 10+3+1 = 14',qstr:'3s in 30!'},
+    {topic:'numprops',sub:'factorial',key:'fact_5in100',q:'How many 5s in prime factorisation of 100! ?',ans:24,fmt:'numeric_entry',ctx:'Legendre\'s formula:',exp:'⌊100/5⌋+⌊100/25⌋ = 20+4 = 24',qstr:'5s in 100!'},
+    {topic:'numprops',sub:'factorial',key:'fact_2in16',q:'How many 2s in prime factorisation of 16! ?',ans:15,fmt:'numeric_entry',ctx:'Legendre\'s formula:',exp:'⌊16/2⌋+⌊16/4⌋+⌊16/8⌋+⌊16/16⌋ = 8+4+2+1 = 15',qstr:'2s in 16!'},
+  ];
+  addQ(qs);
+})();
+
+// ---- TERMINATING DECIMALS MCQ ----
+(function(){
+  var qs=[
+    {topic:'numprops',sub:'decimals',key:'term_3over8',q:'Does 3/8 terminate as a decimal?',fmt:'mc',ch:['Yes — terminates','No — repeating'],ans:0,exp:'8=2³. Only 2s and 5s. Terminates: 3/8=0.375'},
+    {topic:'numprops',sub:'decimals',key:'term_7over12',q:'Does 7/12 terminate?',fmt:'mc',ch:['Yes — terminates','No — repeating'],ans:1,exp:'12=2²×3. Has factor of 3. Non-terminating: 7/12=0.5833…'},
+    {topic:'numprops',sub:'decimals',key:'term_9over20',q:'Does 9/20 terminate?',fmt:'mc',ch:['Yes — terminates','No — repeating'],ans:0,exp:'20=2²×5. Only 2s and 5s. Terminates: 9/20=0.45'},
+    {topic:'numprops',sub:'decimals',key:'term_5over6',q:'Does 5/6 terminate?',fmt:'mc',ch:['Yes — terminates','No — repeating'],ans:1,exp:'6=2×3. Has factor of 3. Non-terminating: 5/6=0.8333…'},
+    {topic:'numprops',sub:'decimals',key:'term_1over7',q:'Does 1/7 terminate?',fmt:'mc',ch:['Yes — terminates','No — repeating'],ans:1,exp:'7 is prime and not 2 or 5. Non-terminating: 1/7=0.142857…'},
+    {topic:'numprops',sub:'decimals',key:'term_7over40',q:'Does 7/40 terminate?',fmt:'mc',ch:['Yes — terminates','No — repeating'],ans:0,exp:'40=2³×5. Only 2s and 5s. Terminates: 7/40=0.175'},
+  ];
+  addQ(qs);
+})();
+
+// ---- GEOMETRY: PYTHAGOREAN ----
+(function(){
+  var qs=[
+    {topic:'geometry',sub:'pyth',key:'geo_pyth345',q:'A right triangle has legs 3 and 4.\nHypotenuse = ?',ans:5,fmt:'numeric_entry',ctx:'Pythagorean triplet:',exp:'3²+4²=9+16=25=5². Triplet (3,4,5).',qstr:'hyp(3,4)'},
+    {topic:'geometry',sub:'pyth',key:'geo_pyth51213',q:'A right triangle has legs 5 and 12.\nHypotenuse = ?',ans:13,fmt:'numeric_entry',ctx:'Pythagorean triplet:',exp:'5²+12²=25+144=169=13². Triplet (5,12,13).',qstr:'hyp(5,12)'},
+    {topic:'geometry',sub:'pyth',key:'geo_pyth81517',q:'A right triangle has legs 8 and 15.\nHypotenuse = ?',ans:17,fmt:'numeric_entry',ctx:'Pythagorean triplet:',exp:'8²+15²=64+225=289=17². Triplet (8,15,17).',qstr:'hyp(8,15)'},
+    {topic:'geometry',sub:'pyth',key:'geo_pyth72425',q:'A right triangle has legs 7 and 24.\nHypotenuse = ?',ans:25,fmt:'numeric_entry',ctx:'Pythagorean triplet:',exp:'7²+24²=49+576=625=25². Triplet (7,24,25).',qstr:'hyp(7,24)'},
+    {topic:'geometry',sub:'pyth',key:'geo_pyth91215',q:'A right triangle has legs 9 and 12.\nHypotenuse = ?',ans:15,fmt:'numeric_entry',ctx:'Pythagorean triplet:',exp:'(3,4,5)×3 = (9,12,15). Hypotenuse=15.',qstr:'hyp(9,12)'},
+    {topic:'geometry',sub:'pyth',key:'geo_type91215',q:'Triangle has sides 9, 12, 15. What type?',fmt:'mc',ch:['Acute','Right','Obtuse','Cannot tell'],ans:1,exp:'9²+12²=81+144=225=15². Pythagorean triple (3,4,5)×3. Right triangle.'},
+    {topic:'geometry',sub:'pyth',key:'geo_type51213',q:'Triangle has sides 5, 12, 13. What type?',fmt:'mc',ch:['Acute','Right','Obtuse','Cannot tell'],ans:1,exp:'5²+12²=25+144=169=13². Right triangle.'},
+    {topic:'geometry',sub:'pyth',key:'geo_scale345',q:'Right triangle with hypotenuse 20, sides in ratio 3:4:5.\nShortest side = ?',ans:12,fmt:'numeric_entry',ctx:'Scaled Pythagorean triplet:',exp:'Scale: 20/5=4. Sides: 3×4=12, 4×4=16, 5×4=20.',qstr:'scale(3,4,5) hyp=20'},
+  ];
+  addQ(qs);
+})();
+
+// ---- SIMILAR TRIANGLES ----
+(function(){
+  var qs=[
+    {topic:'geometry',sub:'simtri',key:'sim_perim',q:'Two similar triangles have sides in ratio 2:3.\nIf smaller perimeter = 20, larger perimeter = ?',ans:30,fmt:'numeric_entry',ctx:'Similar triangles:',exp:'Perimeter scales linearly. 20×(3/2) = 30.',qstr:'sim perim 2:3'},
+    {topic:'geometry',sub:'simtri',key:'sim_area1',q:'Two similar triangles have sides in ratio 2:3.\nIf smaller area = 12, larger area = ?',ans:27,fmt:'numeric_entry',ctx:'Similar triangles:',exp:'Area scales as square of ratio: (3/2)² = 9/4. 12×(9/4) = 27.',qstr:'sim area 2:3'},
+    {topic:'geometry',sub:'simtri',key:'sim_area2',q:'Similar triangles, sides ratio 3:5.\nSmaller area = 27. Larger area = ?',ans:75,fmt:'numeric_entry',ctx:'Similar triangles:',exp:'Area ratio = (5/3)² = 25/9. 27×(25/9) = 75.',qstr:'sim area 3:5'},
+    {topic:'geometry',sub:'simtri',key:'sim_side',q:'Similar triangles. Sides of smaller: 4,6,8.\nLargest side of larger triangle = 20. Shortest side = ?',ans:10,fmt:'numeric_entry',ctx:'Similar triangles:',exp:'Scale: 20/8=2.5. Shortest: 4×2.5=10.',qstr:'sim side scale'},
+    {topic:'geometry',sub:'simtri',key:'sim_arearatio',q:'Similar triangles have areas 16 and 25.\nRatio of their perimeters = ? (enter smaller:larger as decimal e.g. 0.8)',ans:0.8,fmt:'numeric_entry',ctx:'Similar triangles — area to perimeter:',exp:'Area ratio=16:25=(4:5)². Perimeter ratio=4:5=0.8.',qstr:'sim area→perim ratio'},
+    {topic:'geometry',sub:'simtri',key:'sim_aa',q:'Two triangles share 2 equal angles.\nThey are:',fmt:'mc',ch:['Congruent','Similar','Neither','Cannot determine'],ans:1,exp:'AA (Angle-Angle) similarity: two equal angles → similar triangles.'},
+  ];
+  addQ(qs);
+})();
+
+// ---- REAL NUMBERS 0-1 ----
+(function(){
+  var qs=[
+    {topic:'numprops',sub:'realnums',key:'rn_0to1_sq',q:'0 < x < 1. Which is largest?',fmt:'mc',ch:['x','x²','x³','√x'],ans:3,exp:'For 0<x<1: √x > x > x² > x³. Roots grow, powers shrink.'},
+    {topic:'numprops',sub:'realnums',key:'rn_0to1_recip',q:'0 < x < 1. Which is greater than 1?',fmt:'mc',ch:['x','x²','1/x','√x'],ans:2,exp:'1/x > 1 when 0<x<1. e.g. 1/0.5=2.'},
+    {topic:'numprops',sub:'realnums',key:'rn_neg_sq',q:'-1 < x < 0. Which is positive?',fmt:'mc',ch:['x','x³','1/x','x²'],ans:3,exp:'x²=(negative)²=positive. All others are negative for x in (−1,0).'},
+    {topic:'numprops',sub:'realnums',key:'rn_neg_cube',q:'-1 < x < 0. Where does x³ lie?',fmt:'mc',ch:['In (−1,0)','In (0,1)','Less than −1','Greater than 1'],ans:0,exp:'Cube of a small negative is still negative and small: (−0.5)³=−0.125 ∈ (−1,0).'},
+    {topic:'numprops',sub:'realnums',key:'rn_qc_trap',q:'0 < x < 1\nColumn A: x²    Column B: x\nWhich is greater?',fmt:'mc',ch:['Column A','Column B','Equal','Cannot determine'],ans:1,exp:'For 0<x<1, x²<x. e.g. x=0.5: 0.25 vs 0.5. B is greater.'},
+  ];
+  addQ(qs);
+})();
+
+// ---- WORD PROBLEMS ----
+(function(){
+  var qs=[
+    {topic:'word',sub:'fraction',key:'wp_frac1',q:'A bag has 48 marbles. 3/8 are red.\nHow many red marbles?',ans:18,fmt:'numeric_entry',ctx:'Word problem:',exp:'3/8 of 48 = 48÷8×3 = 6×3 = 18.',qstr:'3/8 of 48'},
+    {topic:'word',sub:'fraction',key:'wp_frac2',q:'A journey is 360 km. After 2/3 of it, how far remaining?',ans:120,fmt:'numeric_entry',ctx:'Word problem:',exp:'2/3 of 360=240 km done. Remaining: 360−240=120 km.',qstr:'2/3 of 360'},
+    {topic:'word',sub:'fraction',key:'wp_frac3',q:'1/4 of a class of 60 failed.\nHow many passed?',ans:45,fmt:'numeric_entry',ctx:'Word problem:',exp:'Failed: 60÷4=15. Passed: 60−15=45.',qstr:'1/4 failed of 60'},
+    {topic:'word',sub:'fraction',key:'wp_frac4',q:'A tank is 3/5 full with 120 litres.\nFull capacity = ?',ans:200,fmt:'numeric_entry',ctx:'Word problem:',exp:'3/5 of C=120. C=120×5/3=200 litres.',qstr:'3/5 tank=120L'},
+    {topic:'word',sub:'fraction',key:'wp_frac5',q:'After spending 2/5 of his money, John has $90 left.\nOriginal amount = $?',ans:150,fmt:'numeric_entry',ctx:'Word problem:',exp:'Remaining = 3/5. 3/5 of X=90. X=90×5/3=150.',qstr:'2/5 spent, $90 left'},
+    {topic:'word',sub:'pct',key:'wp_pct1',q:'A shirt costs $80. 25% discount.\nSale price = $?',ans:60,fmt:'numeric_entry',ctx:'Word problem:',exp:'Discount: 25% of 80=$20. Sale: 80−20=$60.',qstr:'25% off $80'},
+    {topic:'word',sub:'pct',key:'wp_pct2',q:'Price increased from $120 to $150.\n% increase = ?',ans:25,fmt:'numeric_entry',ctx:'Word problem:',exp:'(150−120)/120×100 = 30/120×100 = 25%.',qstr:'120→150 % inc'},
+    {topic:'word',sub:'ratio',key:'wp_ratio1',q:'Ratio of boys to girls = 3:5.\nTotal students = 40. Boys = ?',ans:15,fmt:'numeric_entry',ctx:'Word problem:',exp:'Total parts=8. Each part=40/8=5. Boys=3×5=15.',qstr:'3:5 ratio of 40'},
+    {topic:'word',sub:'ratio',key:'wp_ratio2',q:'Recipe needs flour:sugar = 4:1.\n20 cups total. How much flour?',ans:16,fmt:'numeric_entry',ctx:'Word problem:',exp:'Total parts=5. Each=20/5=4. Flour=4×4=16 cups.',qstr:'4:1 ratio of 20'},
+    {topic:'word',sub:'rate',key:'wp_rate1',q:'A car travels at 60 km/h for 2.5 hours.\nDistance = ? km',ans:150,fmt:'numeric_entry',ctx:'Word problem:',exp:'D=S×T=60×2.5=150 km.',qstr:'60km/h×2.5h'},
+    {topic:'word',sub:'rate',key:'wp_rate2',q:'Work: A finishes in 6 days, B in 12 days.\nTogether they finish in ? days.',ans:4,fmt:'numeric_entry',ctx:'Combined work:',exp:'A rate=1/6, B rate=1/12. Together=1/6+1/12=3/12=1/4. Time=4 days.',qstr:'combined work 6+12'},
+  ];
+  addQ(qs);
+})();
+
+// ---- GRE FORMAT QUESTIONS ----
+(function(){
+  var QC=[
+    {topic:'gre',sub:'qcomp',key:'gre_qc1',q:'Column A: 7 × 8\nColumn B: 9 × 6',fmt:'qcomp',ch:['A greater','B greater','Equal','Cannot determine'],ans:0,exp:'56 vs 54. A greater.'},
+    {topic:'gre',sub:'qcomp',key:'gre_qc2',q:'Column A: 6²\nColumn B: 4 × 9',fmt:'qcomp',ch:['A greater','B greater','Equal','Cannot determine'],ans:2,exp:'36=36. Equal.'},
+    {topic:'gre',sub:'qcomp',key:'gre_qc3',ctx:'0 < x < 1',q:'Column A: x\nColumn B: x²',fmt:'qcomp',ch:['A greater','B greater','Equal','Cannot determine'],ans:0,exp:'For 0<x<1, x>x². e.g. 0.5>0.25. A greater.'},
+    {topic:'gre',sub:'qcomp',key:'gre_qc4',ctx:'n is a positive integer',q:'Column A: Units digit of 3^(4n)\nColumn B: Units digit of 7^(4n)',fmt:'qcomp',ch:['A greater','B greater','Equal','Cannot determine'],ans:2,exp:'3^4=81 ends in 1. 7^4=2401 ends in 1. Both end in 1 for multiples of 4. Equal.'},
+    {topic:'gre',sub:'qcomp',key:'gre_qc5',q:'Column A: √49 + √25\nColumn B: √(49+25)',fmt:'qcomp',ch:['A greater','B greater','Equal','Cannot determine'],ans:0,exp:'7+5=12 vs √74≈8.6. A greater. Note: √a+√b ≠ √(a+b).'},
+    {topic:'gre',sub:'qcomp',key:'gre_qc6',q:'Column A: 1/3 of 99\nColumn B: 1/4 of 132',fmt:'qcomp',ch:['A greater','B greater','Equal','Cannot determine'],ans:2,exp:'33 vs 33. Equal.'},
+    {topic:'gre',sub:'qcomp',key:'gre_qc7',q:'Column A: 12 × 9\nColumn B: 11 × 10',fmt:'qcomp',ch:['A greater','B greater','Equal','Cannot determine'],ans:1,exp:'108 vs 110. B greater.'},
+    {topic:'gre',sub:'qcomp',key:'gre_qc8',ctx:'Similar triangles, sides ratio 2:3',q:'Column A: Ratio of perimeters\nColumn B: Ratio of areas',fmt:'qcomp',ch:['A greater','B greater','Equal','Cannot determine'],ans:0,exp:'Perimeter ratio=2:3=0.667. Area ratio=(2:3)²=4:9=0.444. A greater.'},
+  ];
+  var MC=[
+    {topic:'gre',sub:'mc',key:'gre_mc1',q:'Which fraction has a terminating decimal?',fmt:'mc',ch:['1/3','5/6','7/12','3/8','2/7'],ans:3,exp:'3/8: denom=2³ only. Terminates.'},
+    {topic:'gre',sub:'mc',key:'gre_mc2',q:'Triangle sides 9, 12, 15. Type?',fmt:'mc',ch:['Acute','Right','Obtuse','Equilateral','Cannot tell'],ans:1,exp:'(3,4,5)×3. 9²+12²=225=15². Right.'},
+    {topic:'gre',sub:'mc',key:'gre_mc3',q:'Units digit of 7^43 = ?',fmt:'mc',ch:['1','3','7','9','0'],ans:1,exp:'7 cycles 7,9,3,1. 43÷4=10 R3. Position 3=3.'},
+    {topic:'gre',sub:'mc',key:'gre_mc4',q:'Trailing zeroes in 25! = ?',fmt:'mc',ch:['4','5','6','7','8'],ans:2,exp:'⌊25/5⌋+⌊25/25⌋=5+1=6.'},
+    {topic:'gre',sub:'mc',key:'gre_mc5',q:'Areas of similar triangles are 36 and 100.\nRatio of their corresponding sides = ?',fmt:'mc',ch:['6:10','3:5','36:100','18:50','√6:√10'],ans:1,exp:'Area ratio=36:100=9:25. Side ratio=3:5 (square root).'},
+    {topic:'gre',sub:'mc',key:'gre_mc6',q:'17 × 18 = ?',fmt:'mc',ch:['296','306','314','316','320'],ans:1,exp:'17×18=17×(20−2)=340−34=306.'},
+    {topic:'gre',sub:'mc',key:'gre_mc7',q:'0<x<1. Which is smallest?',fmt:'mc',ch:['x','x²','x³','√x','1/x'],ans:2,exp:'For 0<x<1, x³<x²<x<√x<1<1/x. x³ is smallest.'},
+    {topic:'gre',sub:'mc',key:'gre_mc8',q:'n is integer. Which must be even?',fmt:'mc',ch:['n²','n+1','2n+1','2n','n²+1'],ans:3,exp:'2n is always even. Others depend on whether n is odd or even.'},
+  ];
+  var SATA=[
+    {topic:'gre',sub:'sata',key:'gre_sata1',q:'Which fractions have terminating decimals?\nIndicate all such fractions.',fmt:'sata',items:['3/8','5/6','7/40','11/30','9/25'],correct:[0,2,4],exp:'3/8=2³ ✓. 7/40=2³×5 ✓. 9/25=5² ✓. Others have factor of 3.'},
+    {topic:'gre',sub:'sata',key:'gre_sata2',q:'0 < x < 1. Which are greater than x?\nIndicate all such expressions.',fmt:'sata',items:['x²','√x','1/x','x³','x+0.1'],correct:[1,2,4],exp:'√x>x ✓. 1/x>1>x ✓. x+0.1>x ✓. But x²<x and x³<x.'},
+    {topic:'gre',sub:'sata',key:'gre_sata3',q:'Which are Pythagorean triples?\nIndicate all that apply.',fmt:'sata',items:['(3,4,5)','(6,8,11)','(5,12,13)','(7,24,25)','(9,12,16)'],correct:[0,2,3],exp:'(3,4,5):9+16=25 ✓. (5,12,13):25+144=169 ✓. (7,24,25):49+576=625 ✓.'},
+    {topic:'gre',sub:'sata',key:'gre_sata4',ctx:'n is a positive integer',q:'Which are always even?\nIndicate all that apply.',fmt:'sata',items:['n+n','n×2','n²+n','n²−n','2n+1'],correct:[0,1,2,3],exp:'n+n=2n ✓. n×2=2n ✓. n²+n=n(n+1) consecutive ✓. n²−n=n(n−1) consecutive ✓. 2n+1 is always odd.'},
+    {topic:'gre',sub:'sata',key:'gre_sata5',q:'Which have units digit of 1?\nIndicate all that apply.',fmt:'sata',items:['3^20','7^16','11^5','9^5','2^10'],correct:[0,1,2],exp:'3^20: 20÷4=0 R0→pos4=1 ✓. 7^16: 16÷4=0 R0→pos4=1 ✓. 11^any ends in 1 ✓. 9^5: odd→9. 2^10=1024 ends 4.'},
+    {topic:'gre',sub:'sata',key:'gre_sata6',q:'Which statements about numbers between 0 and 1 are true?\nIndicate all such statements.',fmt:'sata',items:['x² > x','√x > x','1/x > 1','x³ < x²','x + x > 1'],correct:[1,2,3],exp:'√x>x for 0<x<1 ✓. 1/x>1 ✓. x³<x² ✓. x²<x (not >). x+x=2x<2 but could be <1 or >1 — not always true.'},
+  ];
+  var NE=[
+    {topic:'gre',sub:'numeric',key:'gre_ne1',q:'17 × 18 = ?',ans:306,fmt:'numeric_entry',ctx:'Numeric entry:',exp:'17×(20−2)=340−34=306.'},
+    {topic:'gre',sub:'numeric',key:'gre_ne2',q:'How many 2s in prime factorisation of 16!?',ans:15,fmt:'numeric_entry',ctx:'Numeric entry:',exp:'⌊16/2⌋+⌊16/4⌋+⌊16/8⌋+⌊16/16⌋=8+4+2+1=15'},
+    {topic:'gre',sub:'numeric',key:'gre_ne3',q:'√225 = ?',ans:15,fmt:'numeric_entry',ctx:'Numeric entry:',exp:'15²=225.'},
+    {topic:'gre',sub:'numeric',key:'gre_ne4',q:'Two similar triangles, sides ratio 3:5.\nSmaller area=27. Larger area=?',ans:75,fmt:'numeric_entry',ctx:'Numeric entry:',exp:'Area ratio=(5/3)²=25/9. 27×25/9=75.'},
+    {topic:'gre',sub:'numeric',key:'gre_ne5',q:'Trailing zeroes in 50! = ?',ans:12,fmt:'numeric_entry',ctx:'Numeric entry:',exp:'⌊50/5⌋+⌊50/25⌋=10+2=12'},
+    {topic:'gre',sub:'numeric',key:'gre_ne6',q:'Right triangle, hypotenuse 26, one leg 10.\nOther leg = ?',ans:24,fmt:'numeric_entry',ctx:'Numeric entry:',exp:'(5,12,13)×2=(10,24,26). Leg=24.'},
+  ];
+  addQ(QC.concat(MC,SATA,NE));
+})();
+
+// ============================================================
+// ADAPTIVE ENGINE
+// ============================================================
+function getWeight(key){
+  var s=ST.qStats[key];
+  if(!s||s.total===0) return 3;
+  var acc=s.correct/s.total;
+  if(acc<0.4) return 6;
+  if(acc<0.6) return 4;
+  if(acc<0.8) return 2;
+  return 0.8;
+}
+var TOPIC='adaptive';
+function setTopic(t){
+  TOPIC=t;
+  document.querySelectorAll('#topicPills .pill').forEach(function(b){
+    b.classList.toggle('sel',b.getAttribute('onclick').indexOf("'"+t+"'")>=0);
+  });
+}
+function pickQ(){
+  var pool=BANK.filter(function(q){
+    if(TOPIC==='adaptive') return true;
+    return q.topic===TOPIC;
+  });
+  if(!pool.length) pool=BANK;
+  var weighted=[];
+  pool.forEach(function(q){
+    var w=Math.round(getWeight(q.key)*2);
+    for(var i=0;i<w;i++) weighted.push(q);
+  });
+  return weighted[Math.floor(Math.random()*weighted.length)];
+}
+
+// ============================================================
+// TRAINING SESSION
+// ============================================================
+var curQ=null,sessSc=0,sessSt=0,sessTo=0,sessOn=false,bestSt=ST.bestStreak||0;
+var qStart=0,timerIv=null,TLIMIT=12;
+var sataSel=[];
+var trainGoal=10,weakGoal=10,activeLoop=null,advanceFn=null;
+
+function setCount(kind,n){
+  if(kind==='train')trainGoal=n;else weakGoal=n;
+  document.querySelectorAll('#'+kind+'CountQuick .count-btn').forEach(function(b){b.classList.toggle('sel',+b.dataset.n===n);});
+  var ci=document.getElementById(kind+'CountCustom');if(ci)ci.value='';
+}
+function setCustomCount(kind,v){
+  var n=parseInt(v,10);if(isNaN(n))return;
+  n=Math.max(5,Math.min(50,n));
+  if(kind==='train')trainGoal=n;else weakGoal=n;
+  document.querySelectorAll('#'+kind+'CountQuick .count-btn').forEach(function(b){b.classList.remove('sel');});
+  document.getElementById(kind+'CountCustom').value=n;
+}
+function finishLoop(){
+  sessOn=false;clearTimer();
+  var acc=sessTo>0?Math.round(sessSc/sessTo*100):0;
+  document.getElementById('trainCard').style.display='none';
+  document.getElementById('sumScore').textContent=sessSc+'/'+sessTo;
+  document.getElementById('sumDetail').textContent=acc+'% accuracy · best streak '+bestSt;
+  document.getElementById('sessionSummary').style.display='block';
+}
+function restartSession(){
+  var kind=activeLoop;activeLoop=null;
+  document.getElementById('sessionSummary').style.display='none';
+  document.getElementById('trainCard').style.display='block';
+  document.getElementById('tNext').onclick=nextQ;
+  advanceFn=nextQ;
+  if(kind==='weak'){
+    showTab('weak');
+    document.getElementById('weakCountPicker').style.display='block';
+  } else {
+    document.getElementById('trainCountPicker').style.display='block';
+    document.getElementById('startBtn').style.display='block';
+  }
+}
+
+function startSession(){
+  activeLoop='train';
+  document.getElementById('tNext').onclick=nextQ;
+  advanceFn=nextQ;
+  sessSc=0;sessSt=0;sessTo=0;sessOn=true;
+  document.getElementById('trainCountPicker').style.display='none';
+  document.getElementById('sessionSummary').style.display='none';
+  document.getElementById('trainCard').style.display='block';
+  document.getElementById('startBtn').style.display='none';
+  updT();nextQ();
+}
+function nextQ(){
+  if(activeLoop==='train'&&sessOn&&sessTo>=trainGoal){finishLoop();return;}
+  document.getElementById('tNext').style.display='none';
+  document.getElementById('tExp').className='explain-box';
+  document.getElementById('tFb').textContent='';document.getElementById('tFb').className='fbk';
+  sataSel=[];
+  curQ=pickQ();
+  renderQ(curQ);
+  qStart=Date.now();
+  startTimer();
+}
+function renderQ(q){
+  var fmtTags={numeric_entry:'qt-div',mc:'qt-mult',qcomp:'qt-qcomp',sata:'qt-sata'};
+  var topicTags={arith:'qt-mult',numprops:'qt-num',pct:'qt-pct',geometry:'qt-geo',word:'qt-word',gre:'qt-sata'};
+  var topicLabels={arith:'Arithmetic',numprops:'Number Property',pct:'Percentage',geometry:'Geometry',word:'Word Problem',gre:'GRE Format'};
+  var subLabels={mult:'Multiply',div:'Divide',squares:'Squares',cubes:'Cubes',roots:'Square Roots',unitdigit:'Unit Digits',divisib:'Divisibility',decimals:'Decimals',zeroes:'Zeroes',factorial:'Factorials',realnums:'Real Numbers',pct:'Percentages',qcomp:'QC',mc:'5-Choice',sata:'Select All',numeric:'Numeric Entry',pyth:'Pythagorean',simtri:'Similar △',fraction:'Fractions',ratio:'Ratios',rate:'Rates'};
+  var tagClass=topicTags[q.topic]||'qt-num';
+  var label=(subLabels[q.sub]||topicLabels[q.topic]||q.topic);
+  document.getElementById('tTag').innerHTML='<span class="qtype-tag '+tagClass+'">'+label+'</span>';
+  document.getElementById('tCtx').textContent=q.ctx||'';
+  document.getElementById('tQ').innerHTML=(q.q||'').replace(/\n/g,'<br>');
+  var aa=document.getElementById('tAnswerArea');aa.innerHTML='';
+
+  if(q.fmt==='mc'||q.fmt==='qcomp'){
+    var div=document.createElement('div');div.className='choices';
+    (q.ch||q.choices||[]).forEach(function(ch,i){
+      var b=document.createElement('button');b.className='choice';b.textContent=ch;
+      b.onclick=function(){
+        clearTimer();
+        var ok=i===(q.ans);
+        recordR(q,ok,Date.now()-qStart);
+        if(ok)b.classList.add('right');else{b.classList.add('wrong');div.querySelectorAll('.choice')[q.ans].classList.add('right');}
+        div.querySelectorAll('.choice').forEach(function(btn){btn.disabled=true});
+        showFb(ok,q.exp);
+        if(ok)setTimeout(function(){advanceFn();},800);else document.getElementById('tNext').style.display='inline-block';
+      };
+      div.appendChild(b);
+    });
+    aa.appendChild(div);
+  } else if(q.fmt==='sata'){
+    var sbox=document.createElement('div');sbox.className='sata-box';
+    (q.items||[]).forEach(function(item,i){
+      var row=document.createElement('div');row.className='sata-item';
+      var cb=document.createElement('div');cb.className='sata-cb';cb.id='scb'+i;
+      var txt=document.createElement('div');txt.className='sata-text';txt.textContent=item;
+      row.appendChild(cb);row.appendChild(txt);
+      row.onclick=function(){
+        var idx=sataSel.indexOf(i);
+        if(idx>=0){sataSel.splice(idx,1);row.classList.remove('selected');cb.textContent='';}
+        else{sataSel.push(i);row.classList.add('selected');cb.textContent='✓';}
+      };
+      sbox.appendChild(row);
+    });
+    var sub=document.createElement('button');sub.className='sata-submit';sub.textContent='Submit Answer';
+    sub.onclick=function(){
+      clearTimer();sub.disabled=true;
+      var correct=q.correct||[];
+      var ok=sataSel.length===correct.length&&sataSel.every(function(v){return correct.indexOf(v)>=0});
+      recordR(q,ok,Date.now()-qStart);
+      sbox.querySelectorAll('.sata-item').forEach(function(row,i){
+        var inSel=sataSel.indexOf(i)>=0,inAns=correct.indexOf(i)>=0;
+        row.onclick=null;
+        if(inAns&&inSel) row.className='sata-item right';
+        else if(!inAns&&inSel) row.className='sata-item wrong';
+        else if(inAns&&!inSel) row.className='sata-item missed';
+      });
+      showFb(ok,q.exp);
+      document.getElementById('tNext').style.display='inline-block';
+    };
+    aa.appendChild(sbox);aa.appendChild(sub);
+  } else {
+    // numeric_entry
+    var row=document.createElement('div');row.className='ans-row';
+    var inp=document.createElement('input');inp.className='ans-inp';inp.type='number';inp.inputMode='numeric';inp.placeholder='?';
+    var btn=document.createElement('button');btn.className='chk-btn';btn.textContent='Check';
+    btn.onclick=function(){
+      clearTimer();
+      var v=parseFloat(inp.value);if(isNaN(v)) return;
+      inp.disabled=true;btn.disabled=true;
+      var ok=Math.abs(v-(q.ans))<0.6;
+      recordR(q,ok,Date.now()-qStart);
+      showFb(ok,q.exp);
+      if(ok)setTimeout(function(){advanceFn();},750);else document.getElementById('tNext').style.display='inline-block';
+    };
+    inp.onkeydown=function(e){if(e.key==='Enter')btn.click();};
+    row.appendChild(inp);row.appendChild(btn);
+    aa.appendChild(row);
+    setTimeout(function(){inp.focus();},80);
+  }
+}
+function recordR(q,ok,ms){
+  sessTo++;ST.totalQ++;
+  if(ok){sessSc++;sessSt++;ST.totalOk++;}else sessSt=0;
+  if(sessSt>bestSt){bestSt=sessSt;ST.bestStreak=bestSt;}
+  if(ms<4000&&ok)ST.speedCount=(ST.speedCount||0)+1;
+  if(!ST.qStats[q.key])ST.qStats[q.key]={correct:0,total:0,topic:q.topic,sub:q.sub,qstr:q.qstr||q.key};
+  ST.qStats[q.key].total++;if(ok)ST.qStats[q.key].correct++;
+  ST.history.push({q:q.q,ok:ok,topic:q.topic,sub:q.sub,ms:ms,ts:Date.now()});
+  if(ST.history.length>500)ST.history=ST.history.slice(-500);
+  updT();saveST();
+}
+function showFb(ok,exp){
+  var fb=document.getElementById('tFb');
+  if(ok){fb.textContent='Correct!'+(sessSt>1?' 🔥 '+sessSt+'!':'');fb.className='fbk ok';}
+  else{fb.textContent='Not quite.';fb.className='fbk no';var eb=document.getElementById('tExp');eb.innerHTML=exp||'';eb.className='explain-box show';}
+}
+function updT(){
+  document.getElementById('tSc').textContent=sessSc;
+  document.getElementById('tSt').textContent=sessSt;
+  document.getElementById('tTo').textContent=sessTo;
+  document.getElementById('tPct').textContent=sessTo>0?Math.round(sessSc/sessTo*100)+'%':'—';
+  document.getElementById('tPbar').style.width=Math.min(sessTo*2,100)+'%';
+}
+
+// TIMER
+function startTimer(){
+  var ring=document.getElementById('timerRing');ring.style.display='block';
+  var arc=document.getElementById('tArc'),num=document.getElementById('tNum');
+  var circ=157,left=TLIMIT;
+  arc.style.strokeDashoffset=0;arc.className='t-fill';num.textContent=left;
+  clearInterval(timerIv);
+  timerIv=setInterval(function(){
+    left-=0.1;
+    arc.style.strokeDashoffset=circ*(1-left/TLIMIT);
+    arc.className='t-fill'+(left<=3?' danger':left<=6?' warn':'');
+    num.textContent=Math.ceil(left);
+    if(left<=0){
+      clearInterval(timerIv);
+      if(curQ&&sessOn){
+        recordR(curQ,false,TLIMIT*1000);
+        document.getElementById('tFb').textContent='Time up! Answer: '+curQ.ans;
+        document.getElementById('tFb').className='fbk no';
+        var eb=document.getElementById('tExp');eb.innerHTML=curQ.exp||'';eb.className='explain-box show';
+        if(curQ.fmt==='sata'){document.querySelector('.sata-submit')&&(document.querySelector('.sata-submit').disabled=true);}
+        else{var inp=document.querySelector('#tAnswerArea .ans-inp');if(inp)inp.disabled=true;}
+        if(curQ.fmt==='mc'||curQ.fmt==='qcomp'){
+          var ch=document.querySelectorAll('#tAnswerArea .choice');
+          ch.forEach(function(b){b.disabled=true;});
+          if(ch[curQ.ans])ch[curQ.ans].classList.add('right');
+        }
+        document.getElementById('tNext').style.display='inline-block';
+      }
+    }
+  },100);
+}
+function clearTimer(){clearInterval(timerIv);document.getElementById('timerRing').style.display='none';}
+
+// ============================================================
+// WEAK SPOTS
+// ============================================================
+function updateWeak(){
+  var stats=ST.qStats;
+  var keys=Object.keys(stats).filter(function(k){return stats[k].total>=2});
+  keys.sort(function(a,b){return (stats[a].correct/stats[a].total)-(stats[b].correct/stats[b].total)});
+  var ws=keys.slice(0,15);
+  var el=document.getElementById('weakList');
+  if(!ws.length){el.innerHTML='<div class="empty-state">Answer more questions to see weak spots.</div>';document.getElementById('wsCount').textContent='';return;}
+  document.getElementById('wsCount').textContent='('+ws.length+' identified)';
+  el.innerHTML='';
+  ws.forEach(function(k){
+    var s=stats[k];var acc=Math.round(s.correct/s.total*100);
+    var row=document.createElement('div');row.className='ws-row';
+    var bc=acc>=70?'green':acc>=50?'amber':'red';
+    row.innerHTML='<div><div class="ws-q">'+(s.qstr||k)+'</div><div class="ws-type">'+(s.topic||'')+(s.sub?' · '+s.sub:'')+'</div></div>'
+      +'<div class="ws-meta">'+acc+'% ('+s.correct+'/'+s.total+')<div class="ws-bar-wrap"><div class="ws-bar '+bc+'" style="width:'+acc+'%"></div></div></div>';
+    el.appendChild(row);
+  });
+  var wi=document.getElementById('weakInsight'),wb=document.getElementById('weakInsightBody');
+  if(ws.length>2){
+    wi.style.display='block';
+    var topicCounts={};
+    ws.forEach(function(k){var t=stats[k].topic||'unknown';topicCounts[t]=(topicCounts[t]||0)+1;});
+    var worstTopic=Object.keys(topicCounts).sort(function(a,b){return topicCounts[b]-topicCounts[a]})[0];
+    var worst=stats[ws[0]];
+    wb.textContent='Your weakest item is "'+( worst.qstr||ws[0])+'" at '+Math.round(worst.correct/worst.total*100)+'% accuracy. Your topic with most weak spots is '+worstTopic+'. Use "Drill My Weak Spots" to target these directly, or switch the Train tab to that topic.';
+  } else wi.style.display='none';
+}
+function drillWeak(){
+  var stats=ST.qStats;
+  var keys=Object.keys(stats).filter(function(k){return stats[k].total>=1});
+  keys.sort(function(a,b){return (stats[a].correct/stats[a].total)-(stats[b].correct/stats[b].total)});
+  if(!keys.length){alert('Answer some questions first!');return;}
+  var ws=keys.slice(0,10);
+  var pool=[];
+  ws.forEach(function(k){
+    var found=BANK.filter(function(q){return q.key===k;});
+    if(found.length){for(var i=0;i<3;i++)pool.push(found[0]);}
+  });
+  pool.sort(function(){return Math.random()-0.5});
+  if(!pool.length){alert('Answer some questions first!');return;}
+  activeLoop='weak';
+  showTab('train');
+  document.getElementById('trainCountPicker').style.display='none';
+  document.getElementById('sessionSummary').style.display='none';
+  document.getElementById('trainCard').style.display='block';
+  document.getElementById('startBtn').style.display='none';
+  sessSc=0;sessSt=0;sessTo=0;sessOn=true;
+  updT();
+  var idx=0;
+  function nw(){
+    if(sessTo>=weakGoal){finishLoop();return;}
+    document.getElementById('tNext').style.display='none';
+    document.getElementById('tExp').className='explain-box';
+    document.getElementById('tFb').textContent='';document.getElementById('tFb').className='fbk';
+    sataSel=[];
+    curQ=pool[idx%pool.length];idx++;
+    renderQ(curQ);qStart=Date.now();startTimer();
+    document.getElementById('tNext').onclick=nw;
+    advanceFn=nw;
+  }
+  advanceFn=nw;
+  document.getElementById('tNext').onclick=nw;
+  nw();
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function updateProgress(){
+  document.getElementById('pTQ').textContent=ST.totalQ||0;
+  document.getElementById('pOK').textContent=ST.totalOk||0;
+  document.getElementById('pBS').textContent=ST.bestStreak||0;
+  var n=ST.totalQ,ok=ST.totalOk;
+  document.getElementById('pOP').textContent=n>0?Math.round(ok/n*100)+'%':'—';
+  function badge(id,cond){document.getElementById(id).classList.toggle('earned',!!cond);}
+  badge('b10',n>=10);badge('b50',n>=50);badge('b100',n>=100);badge('b250',n>=250);
+  badge('bS5',ST.bestStreak>=5);badge('bS10',ST.bestStreak>=10);badge('bS20',ST.bestStreak>=20);
+  badge('bSpeed',(ST.speedCount||0)>=20);
+  var geoOk=0,geoT=0,numOk=0,numT=0;
+  ST.history.forEach(function(h){
+    if(h.topic==='geometry'){geoT++;if(h.ok)geoOk++;}
+    if(h.topic==='numprops'){numT++;if(h.ok)numOk++;}
+  });
+  badge('bGeo',geoT>=10&&geoOk/geoT>=0.8);badge('bNum',numT>=10&&numOk/numT>=0.8);
+  var types={arith:{c:0,t:0},numprops:{c:0,t:0},pct:{c:0,t:0},geometry:{c:0,t:0},word:{c:0,t:0},gre:{c:0,t:0}};
+  ST.history.forEach(function(h){if(types[h.topic]){types[h.topic].t++;if(h.ok)types[h.topic].c++;}});
+  var tb=document.getElementById('typeBreak');tb.innerHTML='';
+  var tlabels={arith:'Arithmetic',numprops:'Number Properties',pct:'Percentage & Fractions',geometry:'Geometry',word:'Word Problems',gre:'GRE Format'};
+  Object.keys(types).forEach(function(t){
+    var d=types[t];if(!d.t) return;
+    var acc=Math.round(d.c/d.t*100);
+    var row=document.createElement('div');row.className='type-row';
+    row.innerHTML='<div class="type-name">'+tlabels[t]+'<br><span style="font-size:11px;color:var(--gt);font-weight:600">'+d.c+'/'+d.t+' questions</span></div><div class="type-pct">'+acc+'%</div>';
+    tb.appendChild(row);
+  });
+  if(!tb.innerHTML)tb.innerHTML='<div class="empty-state">No data yet.</div>';
+  var sl=document.getElementById('sessLog');sl.innerHTML='';
+  ST.sessions.slice(-8).reverse().forEach(function(s){
+    var d=document.createElement('div');
+    d.style.cssText='font-size:14px;font-weight:600;color:var(--gt);padding:7px 0;border-bottom:1px solid var(--grey)';
+    d.textContent=new Date(s.ts).toLocaleDateString()+' — '+s.score+'/'+s.total+' ('+s.pct+'%)';
+    sl.appendChild(d);
+  });
+  if(!ST.sessions.length)sl.innerHTML='<div class="empty-state">No sessions yet.</div>';
+}
+
+// ============================================================
+// PERSONAL COACH — local, rule-based, no network
+// ============================================================
+function getCoaching(){
+  if(ST.totalQ<5){document.getElementById('coachMsg').textContent='Answer at least 5 questions first.';return;}
+  var types={arith:{c:0,t:0},numprops:{c:0,t:0},pct:{c:0,t:0},geometry:{c:0,t:0},word:{c:0,t:0},gre:{c:0,t:0}};
+  ST.history.forEach(function(h){if(types[h.topic]){types[h.topic].t++;if(h.ok)types[h.topic].c++;}});
+  var tlabels={arith:'arithmetic',numprops:'number properties',pct:'percentages and fractions',geometry:'geometry',word:'word problems',gre:'GRE-format questions'};
+  var overallAcc=Math.round(ST.totalOk/ST.totalQ*100);
+  var stats=ST.qStats;
+  var keys=Object.keys(stats).filter(function(k){return stats[k].total>=2});
+  keys.sort(function(a,b){return (stats[a].correct/stats[a].total)-(stats[b].correct/stats[b].total)});
+  var weakest=keys[0]?stats[keys[0]]:null;
+  var strongKeys=keys.filter(function(k){return stats[k].correct/stats[k].total>=0.9&&stats[k].total>=3;});
+  var avgMs=0,msC=0;
+  ST.history.slice(-30).forEach(function(h){if(h.ms&&h.ms<15000){avgMs+=h.ms;msC++;}});
+  var avgTimeS=msC>0?Math.round(avgMs/msC/100)/10:null;
+
+  var p1;
+  if(overallAcc>=85)p1='You\'re performing strongly overall, with '+overallAcc+'% accuracy across '+ST.totalQ+' questions. That\'s a solid foundation — GRE quant rewards exactly this kind of consistency, so your focus now should shift from breadth to precision on the specific patterns that still trip you up.';
+  else if(overallAcc>=65)p1='You\'re at '+overallAcc+'% accuracy across '+ST.totalQ+' questions — a workable base, but there\'s real room to tighten things up before test day. The gap to a top-percentile score usually comes down to a handful of recurring weak spots rather than a lack of overall ability.';
+  else p1='Right now you\'re at '+overallAcc+'% accuracy across '+ST.totalQ+' questions, which tells me the fundamentals need more repetition before speed becomes the priority. That\'s completely normal this early — accuracy first, speed second.';
+
+  var worstTopic=null,worstAcc=101;
+  Object.keys(types).forEach(function(t){var d=types[t];if(d.t>=3){var a=d.c/d.t;if(a<worstAcc){worstAcc=a;worstTopic=t;}}});
+  var tricks={
+    arith:['for numbers 13–19, split into a multiple of 10 plus the remainder and distribute the multiplication','for ×9, multiply by 10 and subtract the original number once'],
+    numprops:['memorise squares to 25 and cubes to 12 cold, so recognition replaces calculation','for units-digit problems, find the base\'s 4-cycle and reduce the exponent mod 4 first'],
+    pct:['convert common fractions (1/8, 1/3, 1/6) to their decimal equivalents once and reuse them','for % of a number, break it into 10% and 1% chunks and combine'],
+    geometry:['check for 3-4-5 and 5-12-13 Pythagorean triples before reaching for the formula','remember similar-triangle area ratios are the square of the side ratio, not the ratio itself'],
+    word:['translate the sentence into an equation phrase by phrase before solving anything','label your units at every step so mismatch errors surface immediately'],
+    gre:['on Quantitative Comparison, test a boundary case (0, 1, negative) before assuming a relationship holds','on Select-All, evaluate every option independently rather than stopping at the first fit']
+  };
+  var p2;
+  if(worstTopic){
+    var tt=tricks[worstTopic]||['slow down on the setup step before calculating','re-read the question once before choosing an answer'];
+    p2='Your most consistent weak spot right now is '+tlabels[worstTopic]+', where you\'re at '+Math.round(worstAcc*100)+'% accuracy. Two things that should help immediately: '+tt[0]+', and '+tt[1]+'.';
+  } else {
+    p2='No single topic stands out as a weakness yet — keep training across all six areas so a clearer pattern can emerge. In the meantime, two habits help everyone: double-check units before finalising an answer, and re-read the question stem once more before submitting.';
+  }
+  if(weakest)p2+=' At the item level, "'+(weakest.qstr||'')+'" specifically is worth targeted repetition — you\'re at '+Math.round(weakest.correct/weakest.total*100)+'% on it.';
+
+  var weakTopicsSorted=Object.keys(types).filter(function(t){return types[t].t>=1;}).sort(function(a,b){
+    var aAcc=types[a].t?types[a].c/types[a].t:1,bAcc=types[b].t?types[b].c/types[b].t:1;return aAcc-bAcc;
+  }).slice(0,2).map(function(t){return tlabels[t];});
+  var p3='For the coming week, spend roughly 15 of your daily practice minutes drilling '+(weakTopicsSorted.length?weakTopicsSorted.join(' and '):'a mix of topics')+' specifically — use "Drill My Weak Spots" at the start of each session so you\'re training the actual gaps, not just repeating what\'s comfortable. Alternate that with a short adaptive session so accuracy on your stronger topics doesn\'t slip while you focus elsewhere.';
+  if(avgTimeS!==null)p3+=' Your average response time is currently '+avgTimeS+'s per question — '+(avgTimeS>10?'work on trusting your first calculation instead of re-checking every step.':'that\'s a solid pace, so keep the emphasis on accuracy rather than speed.');
+  else p3+=' Track your response time as you go, since pacing matters as much as accuracy on test day.';
+
+  var p4;
+  if(strongKeys.length){
+    var strongList=strongKeys.slice(0,3).map(function(k){return stats[k].qstr||k;}).join(', ');
+    p4='What\'s working well: you\'re at 90%+ accuracy on '+strongList+(strongKeys.length>3?', among others':'')+'. That\'s proof the method is working — the same repetition that got you there will close the remaining gaps if you keep at it.';
+  } else if((ST.bestStreak||0)>=5){
+    p4='Your best streak so far is '+ST.bestStreak+' correct in a row, which shows you already have the focus this test rewards — it\'s just a matter of extending that consistency across more topics.';
+  } else {
+    p4='You\'re still early in building the pattern library this test rewards, and that\'s exactly what consistent practice sessions are for. Keep going — accuracy compounds faster than it feels like it does.';
+  }
+
+  var full=p1+'\n\n'+p2+'\n\n'+p3+'\n\n'+p4;
+  var el=document.getElementById('coachMsg');
+  el.style.whiteSpace='pre-wrap';el.style.lineHeight='1.7';
+  el.textContent=full;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showTab(t){
+  var ids=['train','weak','progress','coach'];
+  document.querySelectorAll('.tab').forEach(function(el,i){el.classList.toggle('active',ids[i]===t);});
+  document.querySelectorAll('.panel').forEach(function(el){el.classList.remove('active');});
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='weak') updateWeak();
+  if(t==='progress') updateProgress();
+  if(t==='coach'&&ST.totalQ>=5&&document.getElementById('coachMsg').textContent.indexOf('Train first')>=0){
+    var stats=ST.qStats;var keys=Object.keys(stats).filter(function(k){return stats[k].total>=2;});
+    keys.sort(function(a,b){return (stats[a].correct/stats[a].total)-(stats[b].correct/stats[b].total);});
+    if(keys.length){var w=stats[keys[0]];document.getElementById('coachMsg').textContent='Based on '+ST.totalQ+' questions, your weakest area is "'+( w.qstr||keys[0])+'" at '+Math.round(w.correct/w.total*100)+'% accuracy. Tap "Get Coaching" for a full personalised analysis.';}
+  }
+}
+
+window.addEventListener('beforeunload',function(){
+  if(sessTo>0){ST.sessions.push({ts:Date.now(),score:sessSc,total:sessTo,pct:Math.round(sessSc/sessTo*100)});if(ST.sessions.length>50)ST.sessions=ST.sessions.slice(-50);saveST();}
+});
+
+// ============================================================
+// PWA — install prompt + service worker
+// ============================================================
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredInstall=e;
+  document.getElementById('installBar').style.display='flex';
+});
+function doInstall(){
+  document.getElementById('installBar').style.display='none';
+  if(deferredInstall){deferredInstall.prompt();deferredInstall=null;}
+}
+window.addEventListener('appinstalled',function(){document.getElementById('installBar').style.display='none';});
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
+
+renderFacts();
+updateProgress();
+console.log('GRE AI v2 loaded. Bank size:',BANK.length,'questions');
+</script>
+</body>
+</html>
